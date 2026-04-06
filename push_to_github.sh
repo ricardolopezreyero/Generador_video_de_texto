@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+REPO_URL="https://github.com/ricardolopezreyero/Generador_video_de_texto.git"
+BRANCH="main"
+COMMIT_MESSAGE="${1:-Initial commit}"
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "Git no esta instalado en este sistema."
+  exit 1
+fi
+
+if [ ! -d ".git" ]; then
+  echo "Inicializando repositorio git..."
+  git init -b "$BRANCH"
+fi
+
+CURRENT_REMOTE_URL="$(git remote get-url origin 2>/dev/null || true)"
+
+if [ -z "$CURRENT_REMOTE_URL" ]; then
+  echo "Agregando remoto origin..."
+  git remote add origin "$REPO_URL"
+elif [ "$CURRENT_REMOTE_URL" != "$REPO_URL" ]; then
+  echo "Actualizando remoto origin..."
+  git remote set-url origin "$REPO_URL"
+fi
+
+CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")"
+
+if [ "$CURRENT_BRANCH" != "$BRANCH" ]; then
+  if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
+    git checkout "$BRANCH"
+  else
+    git checkout -b "$BRANCH"
+  fi
+fi
+
+echo "Agregando archivos..."
+git add .
+
+if ! git diff --cached --quiet; then
+  echo "Creando commit..."
+  git commit -m "$COMMIT_MESSAGE"
+else
+  echo "No hay cambios nuevos para commit."
+fi
+
+echo "Empujando a GitHub..."
+git push -u origin "$BRANCH"
+
+echo "Listo. Proyecto enviado a $REPO_URL"
