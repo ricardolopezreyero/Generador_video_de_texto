@@ -46,6 +46,15 @@ else
   echo "No hay cambios nuevos para commit."
 fi
 
+REMOTE_MAIN_EXISTS="$(
+  git ls-remote --heads origin "$BRANCH" 2>/dev/null || true
+)"
+
+if [ -n "$REMOTE_MAIN_EXISTS" ]; then
+  echo "El remoto ya tiene historial en $BRANCH. Integrando cambios remotos..."
+  git pull origin "$BRANCH" --allow-unrelated-histories --no-rebase --no-edit
+fi
+
 echo "Empujando a GitHub..."
 git push -u origin "$BRANCH"
 
