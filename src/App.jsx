@@ -1070,6 +1070,7 @@ function App() {
   const [phase, setPhase] = useState('idle')
   const [cycle, setCycle] = useState(0)
   const [debugLogs, setDebugLogs] = useState([])
+  const [isLogPanelOpen, setIsLogPanelOpen] = useState(false)
   const [micWaveform, setMicWaveform] = useState(() => Array.from({ length: 20 }, () => 0.12))
   const [previewLayout, setPreviewLayout] = useState({
     lines: [''],
@@ -3101,25 +3102,38 @@ function App() {
               <div className="log-panel">
                 <div className="log-panel-header">
                   <span className="field-label">Logs</span>
-                  <button type="button" className="ghost-button log-clear-button" onClick={clearLogs}>
-                    Limpiar logs
-                  </button>
+                  <div className="log-panel-actions">
+                    <button
+                      type="button"
+                      className="ghost-button log-toggle-button"
+                      onClick={() => setIsLogPanelOpen((value) => !value)}
+                    >
+                      {isLogPanelOpen ? 'Ocultar logs' : `Ver logs (${debugLogs.length})`}
+                    </button>
+                    {isLogPanelOpen ? (
+                      <button type="button" className="ghost-button log-clear-button" onClick={clearLogs}>
+                        Limpiar logs
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
 
-                <div className="log-list">
-                  {debugLogs.map((entry) => (
-                    <article key={entry.id} className={`log-entry log-entry-${entry.level}`}>
-                      <div className="log-entry-meta">
-                        <span className="log-entry-level">{entry.level}</span>
-                        <span className="log-entry-time">{formatLogTime(entry.createdAt)}</span>
-                      </div>
-                      <p className="log-entry-title">{entry.title}</p>
-                      {entry.detail ? (
-                        <p className="log-entry-detail">{entry.detail}</p>
-                      ) : null}
-                    </article>
-                  ))}
-                </div>
+                {isLogPanelOpen ? (
+                  <div className="log-list">
+                    {debugLogs.map((entry) => (
+                      <article key={entry.id} className={`log-entry log-entry-${entry.level}`}>
+                        <div className="log-entry-meta">
+                          <span className="log-entry-level">{entry.level}</span>
+                          <span className="log-entry-time">{formatLogTime(entry.createdAt)}</span>
+                        </div>
+                        <p className="log-entry-title">{entry.title}</p>
+                        {entry.detail ? (
+                          <p className="log-entry-detail">{entry.detail}</p>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>

@@ -728,7 +728,20 @@ button {
   gap: 0.75rem;
 }
 
+.log-panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.45rem;
+}
+
 .log-clear-button {
+  height: 2rem;
+  padding-inline: 0.8rem;
+  font-size: 0.74rem;
+}
+
+.log-toggle-button {
   height: 2rem;
   padding-inline: 0.8rem;
   font-size: 0.74rem;
